@@ -4,6 +4,11 @@ All notable changes to the Breakpoint project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.5.14] - 2026-11-30
+
+### Fixed
+- **Container-Kind Tuple and Frozenset Reset Support**: Extended container initializer resolution in `_provable_reset_statements` within `patch_review.py` to support `tuple()` and `frozenset()` AST call nodes, ensuring immutable collections are reset via reassignment rather than rejected as opaque containers.
+
 ## [2.5.13] - 2026-11-23
 
 ### Added
