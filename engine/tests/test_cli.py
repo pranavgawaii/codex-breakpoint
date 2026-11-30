@@ -97,3 +97,15 @@ def test_cli_scan_json():
     assert result.exit_code == 0
     data = json.loads(result.stdout)
     assert isinstance(data, list)
+
+def test_cli_investigations():
+    result = runner.invoke(app, ["investigations"])
+    assert result.exit_code == 0
+    assert "investigation" in result.stdout.lower()
+
+def test_cli_investigations_json():
+    import json
+    result = runner.invoke(app, ["investigations", "--json"])
+    assert result.exit_code == 0
+    data = json.loads(result.stdout)
+    assert isinstance(data, list)

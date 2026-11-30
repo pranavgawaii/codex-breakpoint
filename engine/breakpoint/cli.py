@@ -94,6 +94,34 @@ def list_projects(
         typer.echo(f"    root: {p['root']}")
 
 
+@app.command("investigations")
+def list_investigations(
+    json_output: bool = typer.Option(False, "--json", help="Output investigations list as JSON."),
+) -> None:
+    """Lists recorded investigations in the engine store."""
+    try:
+        invs = investigations.list_investigations()
+    except Exception as error:
+        _fail(error)
+
+    if json_output:
+        import json
+        typer.echo(json.dumps(invs, indent=2, default=str))
+        return
+
+    if not invs:
+        typer.echo("No investigations found.")
+        return
+
+    typer.secho(f"recorded investigations ({len(invs)}):", fg=typer.colors.CYAN)
+    for inv in invs:
+        status = inv.get("status", "unknown")
+        status_color = typer.colors.GREEN if status == "verified" else (typer.colors.YELLOW if status == "open" else typer.colors.WHITE)
+        status_styled = typer.style(status, fg=status_color)
+        run_count = len(inv.get("runIds", []))
+        typer.echo(f"  • {inv['id']}: {inv.get('title', 'Untitled')} [{status_styled}, project {inv.get('projectId', 'none')}, {run_count} runs]")
+
+
 @app.command()
 def register(
     root: str = typer.Argument(..., help="Absolute path of the project directory."),

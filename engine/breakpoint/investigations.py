@@ -243,6 +243,14 @@ def list_projects() -> list[dict]:
     return data["projects"]
 
 
+def list_investigations() -> list[dict]:
+    """Returns all recorded investigations in the store."""
+    data = read_store()
+    bootstrap(data)
+    write_store(data)
+    return data["investigations"]
+
+
 def start_investigation(project_id: str, title: str | None = None) -> dict:
     """Starts a fresh investigation for a registered project; makes it active."""
     data = read_store()
