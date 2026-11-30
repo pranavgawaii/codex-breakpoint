@@ -4,6 +4,11 @@ All notable changes to the Breakpoint project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.5.15] - 2026-11-30
+
+### Added
+- **CLI Investigations Command**: Added `breakpoint investigations` command in `cli.py` with `--json` export support and `list_investigations` helper in `investigations.py` to inspect and enumerate all recorded investigations in the engine store.
+
 ## [2.5.14] - 2026-11-30
 
 ### Fixed
