@@ -188,3 +188,19 @@ def test_provable_reset_statements_tuple():
     }
     stmts = _provable_reset_statements(fact)
     assert stmts == ["items_tuple = ()", "empty_tuple_call = tuple()"]
+
+def test_provable_reset_statements_container_tuple_and_frozenset():
+    from breakpoint.patch_review import _provable_reset_statements
+    fact = {
+        "mutableVars": [
+            {"name": "container_tuple", "kind": "container", "initializer": "tuple()"},
+            {"name": "container_frozen", "kind": "container", "initializer": "frozenset()"},
+            {"name": "let_frozen", "kind": "let", "initializer": "frozenset()"},
+        ]
+    }
+    stmts = _provable_reset_statements(fact)
+    assert stmts == [
+        "container_tuple = tuple()",
+        "container_frozen = frozenset()",
+        "let_frozen = frozenset()",
+    ]
