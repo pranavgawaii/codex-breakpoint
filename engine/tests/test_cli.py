@@ -109,3 +109,16 @@ def test_cli_investigations_json():
     assert result.exit_code == 0
     data = json.loads(result.stdout)
     assert isinstance(data, list)
+
+def test_cli_investigations_quiet():
+    result = runner.invoke(app, ["investigations", "-q"])
+    assert result.exit_code == 0
+    lines = [line for line in result.stdout.strip().splitlines() if line.strip()]
+    assert len(lines) >= 1
+    assert all(line.startswith("inv_") for line in lines)
+
+def test_cli_investigations_status_filter():
+    import json
+    result = runner.invoke(app, ["investigations", "--status", "nonexistent_status", "--json"])
+    assert result.exit_code == 0
+    assert json.loads(result.stdout) == []

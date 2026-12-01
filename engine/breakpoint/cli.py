@@ -96,7 +96,9 @@ def list_projects(
 
 @app.command("investigations")
 def list_investigations(
+    status: str = typer.Option(None, "--status", help="Filter investigations by status (e.g., open, needs_review, verified, closed)."),
     json_output: bool = typer.Option(False, "--json", help="Output investigations list as JSON."),
+    quiet: bool = typer.Option(False, "-q", "--quiet", help="Suppress verbose output; print only investigation IDs."),
 ) -> None:
     """Lists recorded investigations in the engine store."""
     try:
@@ -104,9 +106,17 @@ def list_investigations(
     except Exception as error:
         _fail(error)
 
+    if status:
+        invs = [inv for inv in invs if inv.get("status") == status]
+
     if json_output:
         import json
         typer.echo(json.dumps(invs, indent=2, default=str))
+        return
+
+    if quiet:
+        for inv in invs:
+            typer.echo(inv["id"])
         return
 
     if not invs:
@@ -115,9 +125,9 @@ def list_investigations(
 
     typer.secho(f"recorded investigations ({len(invs)}):", fg=typer.colors.CYAN)
     for inv in invs:
-        status = inv.get("status", "unknown")
-        status_color = typer.colors.GREEN if status == "verified" else (typer.colors.YELLOW if status == "open" else typer.colors.WHITE)
-        status_styled = typer.style(status, fg=status_color)
+        inv_status = inv.get("status", "unknown")
+        status_color = typer.colors.GREEN if inv_status == "verified" else (typer.colors.YELLOW if inv_status == "open" else typer.colors.WHITE)
+        status_styled = typer.style(inv_status, fg=status_color)
         run_count = len(inv.get("runIds", []))
         typer.echo(f"  • {inv['id']}: {inv.get('title', 'Untitled')} [{status_styled}, project {inv.get('projectId', 'none')}, {run_count} runs]")
 
@@ -255,7 +265,7 @@ def revert(
     patch_id: str = typer.Argument(None, help="Patch id; defaults to the latest applied."),
     quiet: bool = typer.Option(False, "-q", "--quiet", help="Suppress verbose output; print only the reverted patch ID."),
 ) -> None:
-    """Restores every file a patch changed to its baseline."""
+    """Restores every file a patch changed to its recorded baseline."""
     try:
         snapshot = investigations.get_investigation()
         patches = snapshot["patches"]
