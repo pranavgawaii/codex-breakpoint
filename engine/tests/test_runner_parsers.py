@@ -204,3 +204,13 @@ def test_provable_reset_statements_container_tuple_and_frozenset():
         "container_frozen = frozenset()",
         "let_frozen = frozenset()",
     ]
+
+
+def test_wire_reset_into_js_test_word_boundary_import():
+    from breakpoint.patch_review import _wire_reset_into_test_file
+    raw = 'import { resetCache } from "./cache";\n\ntest("demo", () => {});'
+    hook_api = {"hook": "beforeEach"}
+    result = _wire_reset_into_test_file(raw, "cache", "reset", "test/demo.test.js", hook_api)
+    assert result is not None
+    first_line = result["appliedContent"].split("\n")[0]
+    assert "reset," in first_line and "resetCache" in first_line

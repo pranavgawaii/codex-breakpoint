@@ -130,7 +130,7 @@ def _wire_reset_into_test_file(test_raw: str, module_path: str, reset_name: str,
     if import_line_index < 0:
         return None
     import_line = lines[import_line_index]
-    already_imports = reset_name in import_line
+    already_imports = re.search(rf"\b{re.escape(reset_name)}\b", import_line) is not None
     if not already_imports and "{" not in import_line:
         return None  # unusual import syntax: refuse
     if not already_imports:
