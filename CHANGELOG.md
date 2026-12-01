@@ -4,6 +4,11 @@ All notable changes to the Breakpoint project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.5.17] - 2026-12-01
+
+### Fixed
+- **JavaScript Reset Import Word-Boundary Check**: Replaced substring matching with regex word-boundary matching in `_wire_reset_into_test_file` within `patch_review.py` so reset functions whose names are substrings of existing imports (e.g., `reset` vs `resetCache`) are still properly imported.
+
 ## [2.5.16] - 2026-12-01
 
 ### Added
