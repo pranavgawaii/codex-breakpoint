@@ -272,34 +272,44 @@ def build_matrix_specs(project: dict, shape: dict) -> list[dict]:
     is_pytest = project["framework"] == "pytest"
     specs: list[dict] = []
 
+    def append_spec(label: str, argv_spec: dict) -> None:
+        entry = {"label": label, "argv": argv_spec["argv"], "cwd": project["root"], "parser": argv_spec["parser"]}
+        if argv_spec.get("junitPath"):
+            entry["junitPath"] = argv_spec["junitPath"]
+        specs.append(entry)
+
     def solo(label: str, test_name: str) -> None:
         if is_pytest:
             argv_spec = build_run_command(project["root"], "pytest", test_files=[f"{test_file}::{test_name}"])
         else:
             argv_spec = build_run_command(project["root"], project["framework"], test_files=[test_file], test_name_pattern=escape_test_name_pattern(test_name))
-        specs.append({"label": label, "argv": argv_spec["argv"], "cwd": project["root"], "parser": argv_spec["parser"]})
+        append_spec(label, argv_spec)
 
     if target_test:
         solo(f"target test in isolation — {target_test}", target_test)
     if predecessor_test:
         solo(f"predecessor test in isolation — {predecessor_test}", predecessor_test)
 
-    whole = build_run_command(project["root"], project["framework"], test_files=[test_file])
-    specs.append({"label": f"file in declared order — {test_file}", "argv": whole["argv"], "cwd": project["root"], "parser": whole["parser"]})
-    specs.append({"label": f"file again (reproducibility probe) — {test_file}", "argv": whole["argv"], "cwd": project["root"], "parser": whole["parser"]})
+    whole_first = build_run_command(project["root"], project["framework"], test_files=[test_file])
+    append_spec(f"file in declared order — {test_file}", whole_first)
+
+    whole_second = build_run_command(project["root"], project["framework"], test_files=[test_file])
+    append_spec(f"file again (reproducibility probe) — {test_file}", whole_second)
     return specs
 
 
 def rerun_recorded_spec(project: dict, investigation_id: str, previous: dict, label: str, on_line=None) -> dict:
     """Re-executes a recorded run spec verbatim (post-patch verification)."""
-    return execute_run_spec(
-        project,
-        investigation_id,
-        {
-            "label": label,
-            "argv": previous["spec"]["argv"],
-            "cwd": previous["spec"]["cwd"],
-            "parser": previous.get("environment", {}).get("parser") or "tap",
-        },
-        on_line=on_line,
-    )
+    argv = previous["spec"]["argv"]
+    parser = previous.get("environment", {}).get("parser") or "tap"
+    spec = {
+        "label": label,
+        "argv": argv,
+        "cwd": previous["spec"]["cwd"],
+        "parser": parser,
+    }
+    if parser == "junit" and "--junitxml" in argv:
+        idx = argv.index("--junitxml")
+        if idx + 1 < len(argv):
+            spec["junitPath"] = argv[idx + 1]
+    return execute_run_spec(project, investigation_id, spec, on_line=on_line)

@@ -373,10 +373,13 @@ def run_controlled_workflow(request: dict | None = None, on_event=None, on_line=
 
     for candidate in ranked_files or test_files[:MAX_TRIAGE_FILES]:
         spec = build_run_command(project["root"], project["framework"], test_files=[candidate])
+        run_spec = {"label": f"triage — {candidate}", "argv": spec["argv"], "cwd": project["root"], "parser": spec["parser"]}
+        if spec.get("junitPath"):
+            run_spec["junitPath"] = spec["junitPath"]
         run = execute_run_spec(
             project,
             investigation["id"],
-            {"label": f"triage — {candidate}", "argv": spec["argv"], "cwd": project["root"], "parser": spec["parser"]},
+            run_spec,
             on_line=on_line,
         )
         record_run(data, investigation, run)
@@ -578,10 +581,13 @@ def approve_and_verify_patch(patch_id: str, demo_only: bool = False, on_event=No
             project["framework"],
             test_files=(project.get("testFiles") or [None])[0:1],
         )
+        rerun_spec = {"label": "post-patch rerun", "argv": spec["argv"], "cwd": project["root"], "parser": spec["parser"]}
+        if spec.get("junitPath"):
+            rerun_spec["junitPath"] = spec["junitPath"]
         rerun = execute_run_spec(
             project,
             investigation["id"],
-            {"label": "post-patch rerun", "argv": spec["argv"], "cwd": project["root"], "parser": spec["parser"]},
+            rerun_spec,
             on_line=on_line,
         )
         notes = "Approved patch verification re-ran the project's first test file (no prior failing probe was recorded)."

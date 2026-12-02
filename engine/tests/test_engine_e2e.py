@@ -90,6 +90,9 @@ def test_pytest_sample_full_cycle(isolated_store, py_sample):
     assert target["targetTest"] == "test_expected_total"
     assert target["predecessorTest"] == "test_charge_is_recorded"
 
+    # JUnit XML results must be parsed into per-test observations for pytest runs.
+    assert all(run["tests"] for run in result["runs"])
+
     # The matrix must contain the ordered failing run and the passing solo run.
     statuses = {(run["label"].split(" — ")[0], run["status"]) for run in result["runs"]}
     assert ("target test in isolation", "passed") in statuses
@@ -107,6 +110,7 @@ def test_pytest_sample_full_cycle(isolated_store, py_sample):
 
     verify_result = investigations.approve_and_verify_patch(patch["id"])
     assert verify_result["verifications"][-1]["result"] == "verified"
+    assert verify_result["runs"][-1]["tests"]
 
     revert_result = investigations.revert_patch_action(patch["id"])
     assert revert_result["patches"][-1]["status"] == "reverted"

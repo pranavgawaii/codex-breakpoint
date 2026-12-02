@@ -65,18 +65,27 @@ def test_escape_test_name_pattern():
 
 
 def test_matrix_specs_pytest_uses_node_ids(py_sample):
+    from pathlib import Path
     py_sample["testFiles"] = ["tests/test_ledger_flow.py"]
     shape = {"testFile": "tests/test_ledger_flow.py", "targetTest": "test_expected_total", "predecessorTest": "test_charge_is_recorded"}
     specs = build_matrix_specs(py_sample, shape)
-    labels = [spec["label"] for spec in specs]
-    assert labels == [
-        "target test in isolation — test_expected_total",
-        "predecessor test in isolation — test_charge_is_recorded",
-        "file in declared order — tests/test_ledger_flow.py",
-        "file again (reproducibility probe) — tests/test_ledger_flow.py",
-    ]
-    assert "tests/test_ledger_flow.py::test_expected_total" in specs[0]["argv"]
-    assert specs[0]["parser"] == "junit"
+    try:
+        labels = [spec["label"] for spec in specs]
+        assert labels == [
+            "target test in isolation — test_expected_total",
+            "predecessor test in isolation — test_charge_is_recorded",
+            "file in declared order — tests/test_ledger_flow.py",
+            "file again (reproducibility probe) — tests/test_ledger_flow.py",
+        ]
+        assert "tests/test_ledger_flow.py::test_expected_total" in specs[0]["argv"]
+        assert specs[0]["parser"] == "junit"
+        junit_paths = [spec.get("junitPath") for spec in specs]
+        assert all(junit_paths)
+        assert len(set(junit_paths)) == len(specs)
+    finally:
+        for spec in specs:
+            if spec.get("junitPath"):
+                Path(spec["junitPath"]).unlink(missing_ok=True)
 
 
 def test_make_unified_diff_hunks():
