@@ -4,6 +4,11 @@ All notable changes to the Breakpoint project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.5.18] - 2026-12-02
+
+### Fixed
+- **Pytest JUnitXML Path Forwarding**: Forwarded `junitPath` across `build_matrix_specs` and `rerun_recorded_spec` in `runner.py` as well as triage and verification fallback specs in `investigations.py`, ensuring pytest runs parse per-test JUnitXML observations and clean up temporary XML files.
+
 ## [2.5.17] - 2026-12-01
 
 ### Fixed
