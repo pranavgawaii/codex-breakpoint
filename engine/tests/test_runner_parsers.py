@@ -117,6 +117,18 @@ def test_discover_files_ignores_lockfiles(tmp_path):
     assert "package-lock.json" not in result["files"]
 
 
+def test_discover_files_ignores_symlinked_tests(tmp_path):
+    from breakpoint.discovery import discover_files
+
+    outside = tmp_path.parent / "outside_test.py"
+    outside.write_text("def test_outside(): pass", encoding="utf-8")
+    (tmp_path / "test_external.py").symlink_to(outside)
+    (tmp_path / "test_local.py").write_text("def test_local(): pass", encoding="utf-8")
+
+    result = discover_files(str(tmp_path))
+    assert result["testFiles"] == ["test_local.py"]
+
+
 def test_module_stem_resolution():
     from breakpoint.patch_review import _module_stem
     assert _module_stem("src/billing.py") == "billing"

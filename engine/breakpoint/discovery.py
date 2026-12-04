@@ -53,14 +53,14 @@ def discover_files(root: str) -> dict:
         for entry in entries:
             if len(files) >= MAX_FILES:
                 return
+            if entry.is_symlink():
+                continue
             if entry.name.startswith(".") and entry.is_dir():
                 continue
             if entry.name in IGNORE_DIRS:
                 continue
             rel_path = f"{rel}/{entry.name}" if rel else entry.name
             if entry.is_dir():
-                if entry.is_symlink():
-                    continue
                 walk(entry, rel_path)
                 continue
             if not entry.is_file() or entry.name in IGNORE_FILES:
