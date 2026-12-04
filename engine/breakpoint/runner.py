@@ -53,7 +53,12 @@ def parse_tap(output: str) -> list[dict]:
             is_skipped = bool(re.search(r"#\s*(SKIP|TODO)", tail))
             name = _sanitized_name(re.sub(r"#\s*(SKIP|TODO).*$", "", tail).strip())
             if name:
-                context = "\n".join(lines[index + 1:index + 26])
+                diagnostics = []
+                for following in lines[index + 1:index + 26]:
+                    if re.match(r"^(?:not ok|ok)\s+\d+|^# Subtest:", following):
+                        break
+                    diagnostics.append(following)
+                context = "\n".join(diagnostics)
                 duration = re.search(r"^\s+duration_ms:\s*([\d.]+)", context, re.MULTILINE)
                 error = re.search(r"^\s+error:\s*['\"]?([^\n'\"]+)", context, re.MULTILINE)
                 results.append({

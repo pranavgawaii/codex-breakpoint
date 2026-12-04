@@ -42,6 +42,21 @@ def test_parse_tap_spec_and_classic():
     assert by_name["test expected total"] == "failed"
 
 
+def test_parse_tap_does_not_borrow_next_test_diagnostics():
+    output = """ok 1 - first
+not ok 2 - second
+  ---
+  duration_ms: 7
+  error: 'second failed'
+  ...
+"""
+    first, second = parse_tap(output)
+    assert first["durationMs"] is None
+    assert first["error"] is None
+    assert second["durationMs"] == 7
+    assert second["error"] == "second failed"
+
+
 def test_parse_junitxml():
     tests = parse_junitxml(JUNIT_OUTPUT)
     assert tests[0]["name"] == "test_charge_is_recorded"
