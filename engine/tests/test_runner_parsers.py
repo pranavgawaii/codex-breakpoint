@@ -205,6 +205,12 @@ def test_parse_junitxml_invalid_time_duration():
     assert tests[0]["durationMs"] == 0.0
 
 
+def test_parse_junitxml_nonfinite_time_duration():
+    for value in ("NaN", "Infinity", "-Infinity"):
+        tests = parse_junitxml(f'<testcase name="probe" time="{value}"/>')
+        assert tests[0]["durationMs"] == 0.0
+
+
 def test_wire_reset_into_test_file_deduplicates_named_imports():
     from breakpoint.patch_review import _wire_reset_into_test_file
     raw = 'import { clearSession, authenticate } from "./session";\n\ntest("demo", () => {});'

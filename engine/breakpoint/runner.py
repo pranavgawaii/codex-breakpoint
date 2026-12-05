@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import os
 import re
 import time
@@ -127,6 +128,8 @@ def parse_junitxml(text: str) -> list[dict]:
         try:
             duration = float(case.get("time") or 0) * 1000
         except (ValueError, TypeError):
+            duration = 0.0
+        if not math.isfinite(duration) or duration < 0:
             duration = 0.0
         children = [local_name(child.tag) for child in case]
         if "failure" in children or "error" in children:
