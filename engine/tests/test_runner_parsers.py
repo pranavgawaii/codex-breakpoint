@@ -174,6 +174,13 @@ def test_dedupe_tests_prefers_failure():
     assert cache_test["error"] == "timeout"
 
 
+def test_dedupe_tests_replaces_subtest_announcement_with_result():
+    from breakpoint.runner import _dedupe_tests
+
+    parsed = parse_tap("# Subtest: alpha\nok 1 - alpha\n")
+    assert _dedupe_tests(parsed)[0]["status"] == "passed"
+
+
 def test_make_unified_diff_identical_text():
     diff = make_unified_diff("hello\nworld\n", "hello\nworld\n", "test.txt")
     assert diff == ""

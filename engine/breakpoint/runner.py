@@ -160,6 +160,8 @@ def _dedupe_tests(tests: list[dict]) -> list[dict]:
             by_name[name] = test
         elif existing.get("status") != "failed" and test.get("status") == "failed":
             by_name[name] = test
+        elif existing.get("status") == "unknown" and test.get("status") in ("skipped", "passed"):
+            by_name[name] = test
         elif existing.get("status") == "skipped" and test.get("status") == "passed":
             by_name[name] = test
     return list(by_name.values())
