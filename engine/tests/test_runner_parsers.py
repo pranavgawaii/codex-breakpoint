@@ -144,6 +144,20 @@ def test_discover_files_ignores_symlinked_tests(tmp_path):
     assert result["testFiles"] == ["test_local.py"]
 
 
+def test_read_package_json_skips_undecodable_file(tmp_path):
+    from breakpoint.discovery import read_package_json
+
+    (tmp_path / "package.json").write_bytes(b"\xff")
+    assert read_package_json(str(tmp_path)) == {}
+
+
+def test_detect_framework_skips_undecodable_requirements(tmp_path):
+    from breakpoint.discovery import detect_framework
+
+    (tmp_path / "requirements.txt").write_bytes(b"\xff")
+    assert detect_framework(str(tmp_path), {}) == "node"
+
+
 def test_module_stem_resolution():
     from breakpoint.patch_review import _module_stem
     assert _module_stem("src/billing.py") == "billing"

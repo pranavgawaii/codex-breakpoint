@@ -89,7 +89,7 @@ def read_package_json(root: str) -> dict:
     """Reads package.json when present and returns {} otherwise."""
     try:
         parsed = json.loads((Path(root) / "package.json").read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
         return {}
     return parsed if isinstance(parsed, dict) else {}
 
@@ -110,7 +110,7 @@ def read_requirements(root: str) -> str:
     for name in ("requirements.txt", "requirements-dev.txt", "dev-requirements.txt"):
         try:
             parts.append((Path(root) / name).read_text(encoding="utf-8"))
-        except OSError:
+        except (OSError, UnicodeDecodeError):
             continue
     return "\n".join(parts)
 
