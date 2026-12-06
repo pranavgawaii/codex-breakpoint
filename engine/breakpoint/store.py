@@ -158,11 +158,13 @@ def read_store() -> dict:
     with _lock:
         file = data_file_path()
         try:
-            raw_text = file.read_text(encoding="utf-8")
+            with file.open("rb") as handle:
+                raw_bytes = handle.read(MAX_STORE_BYTES + 1)
         except FileNotFoundError:
             return empty_store()
-        if len(raw_text) > MAX_STORE_BYTES:
+        if len(raw_bytes) > MAX_STORE_BYTES:
             raise RuntimeError("The local investigation store is unexpectedly large. Reset the store before continuing.")
+        raw_text = raw_bytes.decode("utf-8")
         try:
             parsed = json.loads(raw_text)
         except json.JSONDecodeError as error:

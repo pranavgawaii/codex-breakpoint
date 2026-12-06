@@ -1,6 +1,7 @@
 import os
 import stat
 from pathlib import Path
+import pytest
 from breakpoint.store import empty_store, normalize_store, read_store, write_store, data_file_path
 from breakpoint.discovery import detect_framework
 
@@ -48,6 +49,19 @@ def test_write_and_read_store_roundtrip(tmp_path, monkeypatch):
     file_stat = os.stat(data_file_path())
     mode = stat.S_IMODE(file_stat.st_mode)
     assert mode == 0o600
+
+
+def test_read_store_enforces_byte_limit(tmp_path, monkeypatch):
+    from breakpoint import store as store_module
+
+    monkeypatch.setattr(store_module, "_directory_cache", str(tmp_path))
+    monkeypatch.setattr(store_module, "MAX_STORE_BYTES", 50)
+    raw = '{"projects":[],"note":"' + "界" * 15 + '"}'
+    assert len(raw) < 50 < len(raw.encode("utf-8"))
+    (tmp_path / store_module.STORE_FILE).write_text(raw, encoding="utf-8")
+
+    with pytest.raises(RuntimeError, match="unexpectedly large"):
+        read_store()
 
 
 def test_detect_framework_vitest_config(tmp_path):
