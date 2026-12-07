@@ -244,7 +244,7 @@ def execute_run_spec(project: dict, investigation_id: str, spec: dict, timeout_m
         junit_file = Path(spec["junitPath"])
         try:
             junit_text = junit_file.read_text(encoding="utf-8")
-        except OSError:
+        except (OSError, UnicodeDecodeError):
             junit_text = None
         finally:
             try:

@@ -225,6 +225,27 @@ def test_parse_junitxml_nonfinite_time_duration():
         assert tests[0]["durationMs"] == 0.0
 
 
+def test_execute_run_spec_skips_undecodable_junit_xml(tmp_path, monkeypatch):
+    from breakpoint import runner
+
+    junit_path = tmp_path / "results.xml"
+    junit_path.write_bytes(b"\xff")
+    monkeypatch.setattr(runner, "run_process", lambda **kwargs: {
+        "result": {
+            "status": "passed", "exitCode": 0, "stdout": "", "stderr": "", "durationMs": 1,
+        },
+    })
+    spec = {
+        "label": "pytest run", "argv": ["pytest"], "cwd": str(tmp_path),
+        "parser": "junit", "junitPath": str(junit_path),
+    }
+
+    run = runner.execute_run_spec({"id": "project_1"}, "investigation_1", spec)
+    assert run["status"] == "passed"
+    assert run["tests"] == []
+    assert not junit_path.exists()
+
+
 def test_wire_reset_into_test_file_deduplicates_named_imports():
     from breakpoint.patch_review import _wire_reset_into_test_file
     raw = 'import { clearSession, authenticate } from "./session";\n\ntest("demo", () => {});'
