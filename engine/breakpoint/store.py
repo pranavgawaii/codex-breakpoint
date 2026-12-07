@@ -179,12 +179,14 @@ def write_store(data: dict) -> None:
     directory = Path(get_data_directory())
     file = directory / STORE_FILE
     temporary = directory / f"{STORE_FILE}.{os.getpid()}.{uuid.uuid4().hex}.tmp"
-    text = json.dumps(data, indent=2)
+    encoded = json.dumps(data, indent=2).encode("utf-8")
+    if len(encoded) > MAX_STORE_BYTES:
+        raise RuntimeError("The local investigation store is unexpectedly large. Reset the store before continuing.")
     with _lock:
         try:
             descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-            with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
-                handle.write(text)
+            with os.fdopen(descriptor, "wb") as handle:
+                handle.write(encoded)
             os.replace(temporary, file)
         finally:
             if temporary.exists():

@@ -64,6 +64,23 @@ def test_read_store_enforces_byte_limit(tmp_path, monkeypatch):
         read_store()
 
 
+def test_write_store_rejects_oversized_update_without_replacing_file(tmp_path, monkeypatch):
+    from breakpoint import store as store_module
+
+    monkeypatch.setattr(store_module, "_directory_cache", str(tmp_path))
+    write_store(empty_store())
+    original = (tmp_path / store_module.STORE_FILE).read_bytes()
+    monkeypatch.setattr(store_module, "MAX_STORE_BYTES", len(original) + 1)
+
+    oversized = empty_store()
+    oversized["projects"] = [{"id": "p", "root": "/tmp", "name": "x" * 100}]
+    with pytest.raises(RuntimeError, match="unexpectedly large"):
+        write_store(oversized)
+
+    assert (tmp_path / store_module.STORE_FILE).read_bytes() == original
+    assert not list(tmp_path.glob("*.tmp"))
+
+
 def test_detect_framework_vitest_config(tmp_path):
     (tmp_path / "vitest.config.ts").write_text("export default {}", encoding="utf-8")
     fw = detect_framework(str(tmp_path), {})
