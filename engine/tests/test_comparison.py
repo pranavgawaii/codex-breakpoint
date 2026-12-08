@@ -31,6 +31,17 @@ def test_compare_run_matrix_all_pass():
     assert any(f["category"] == "state" for f in findings)
 
 
+def test_compare_run_matrix_timeout_is_not_an_all_pass_result():
+    runs = [
+        {"id": "run_solo", "label": "target in isolation", "status": "passed"},
+        {"id": "run_ordered", "label": "file in declared order", "status": "timeout"},
+    ]
+    evidence = [{"id": "ev_runs", "kind": "run", "sourceRunIds": ["run_solo", "run_ordered"]}]
+
+    findings = compare_run_matrix(runs, evidence)
+    assert not any("Every probed run passed" in finding["statement"] for finding in findings)
+
+
 def test_compare_run_matrix_conflicting_outcomes():
     runs = [
         {

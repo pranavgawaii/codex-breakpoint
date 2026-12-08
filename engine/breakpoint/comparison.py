@@ -113,7 +113,7 @@ def compare_run_matrix(runs: list[dict], evidence: list[dict]) -> list[dict]:
             })
 
     # Equivalence result: everything passed under every probed order.
-    if not failing_runs and len(runs) > 1:
+    if len(runs) > 1 and all(run["status"] == "passed" for run in runs):
         findings.append({
             "category": "status",
             "statement": (
