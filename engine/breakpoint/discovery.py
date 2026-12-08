@@ -122,7 +122,12 @@ def detect_framework(root: str, pkg: dict) -> RunningFramework:
     focus); otherwise jest/vitest configs; the default is Node's native runner.
     """
     pyproject = read_pyproject(root)
-    dependency_text = json.dumps({**(pkg.get("dependencies") or {}), **(pkg.get("devDependencies") or {})})
+    dependencies = {}
+    for field in ("dependencies", "devDependencies"):
+        entries = pkg.get(field)
+        if isinstance(entries, dict):
+            dependencies.update(entries)
+    dependency_text = json.dumps(dependencies)
     script_text = json.dumps(pkg.get("scripts") or {})
     python_dependency_text = " ".join([
         json.dumps(pyproject.get("project", {})),
