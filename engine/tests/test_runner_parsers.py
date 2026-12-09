@@ -152,6 +152,19 @@ def test_discover_files_ignores_symlinked_tests(tmp_path):
     assert result["testFiles"] == ["test_local.py"]
 
 
+def test_discover_files_reports_test_list_truncation(tmp_path, monkeypatch):
+    from breakpoint import discovery
+
+    monkeypatch.setattr(discovery, "MAX_TEST_FILES", 1)
+    (tmp_path / "test_first.py").touch()
+    assert not discovery.discover_files(str(tmp_path))["truncated"]
+
+    (tmp_path / "test_second.py").touch()
+    result = discovery.discover_files(str(tmp_path))
+    assert result["testFiles"] == ["test_first.py"]
+    assert result["truncated"]
+
+
 def test_read_package_json_skips_undecodable_file(tmp_path):
     from breakpoint.discovery import read_package_json
 

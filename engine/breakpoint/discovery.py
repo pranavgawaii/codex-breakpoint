@@ -81,7 +81,7 @@ def discover_files(root: str) -> dict:
         "files": files,
         "testFiles": test_files[:MAX_TEST_FILES],
         "sourceFiles": source_files,
-        "truncated": len(files) >= MAX_FILES,
+        "truncated": len(files) >= MAX_FILES or len(test_files) > MAX_TEST_FILES,
     }
 
 
