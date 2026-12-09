@@ -57,6 +57,14 @@ not ok 2 - second
     assert second["error"] == "second failed"
 
 
+def test_parse_tap_keeps_results_with_invalid_durations():
+    output = "✔ first (1.2.3ms)\nnot ok 1 - second\n  duration_ms: ..\n"
+
+    first, second = parse_tap(output)
+    assert (first["status"], first["durationMs"]) == ("passed", None)
+    assert (second["status"], second["durationMs"]) == ("failed", None)
+
+
 def test_parse_junitxml():
     tests = parse_junitxml(JUNIT_OUTPUT)
     assert tests[0]["name"] == "test_charge_is_recorded"

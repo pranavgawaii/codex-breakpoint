@@ -27,6 +27,14 @@ def _sanitized_name(value: str) -> str:
     return cleaned[:200].strip()
 
 
+def _parse_tap_duration(value: str) -> float | None:
+    try:
+        duration = float(value)
+    except ValueError:
+        return None
+    return duration if math.isfinite(duration) else None
+
+
 def parse_tap(output: str) -> list[dict]:
     """Parses TAP output (node --test, vitest --reporter=tap).
 
@@ -42,7 +50,7 @@ def parse_tap(output: str) -> list[dict]:
             results.append({
                 "name": _sanitized_name(spec_match.group(2)),
                 "status": "passed" if spec_match.group(1) == "✔" else "failed",
-                "durationMs": float(spec_match.group(3)),
+                "durationMs": _parse_tap_duration(spec_match.group(3)),
             })
             if len(results) >= MAX_PARSED_TESTS:
                 return results
@@ -65,7 +73,7 @@ def parse_tap(output: str) -> list[dict]:
                 results.append({
                     "name": name,
                     "status": "skipped" if is_skipped else ("passed" if tap_match.group(1) == "ok" else "failed"),
-                    "durationMs": float(duration.group(1)) if duration else None,
+                    "durationMs": _parse_tap_duration(duration.group(1)) if duration else None,
                     "error": error.group(1).strip() if error else None,
                 })
                 if len(results) >= MAX_PARSED_TESTS:
