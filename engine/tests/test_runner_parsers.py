@@ -172,6 +172,20 @@ def test_discover_files_reports_test_list_truncation(tmp_path, monkeypatch):
     assert result["truncated"]
 
 
+def test_discover_files_reports_truncation_only_when_files_are_omitted(tmp_path, monkeypatch):
+    from breakpoint import discovery
+
+    monkeypatch.setattr(discovery, "MAX_FILES", 1)
+    (tmp_path / "a.py").touch()
+    (tmp_path / "package-lock.json").touch()
+    assert not discovery.discover_files(str(tmp_path))["truncated"]
+
+    (tmp_path / "b.py").touch()
+    result = discovery.discover_files(str(tmp_path))
+    assert result["files"] == ["a.py"]
+    assert result["truncated"]
+
+
 def test_read_package_json_skips_undecodable_file(tmp_path):
     from breakpoint.discovery import read_package_json
 

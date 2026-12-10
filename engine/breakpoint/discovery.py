@@ -41,8 +41,6 @@ def discover_files(root: str) -> dict:
     root_path = Path(root)
 
     def walk(directory: Path, rel: str) -> None:
-        if len(files) >= MAX_FILES:
-            return
         try:
             entries = sorted(
                 (entry for entry in directory.iterdir()),
@@ -51,7 +49,7 @@ def discover_files(root: str) -> dict:
         except OSError:
             return  # unreadable subtree: skip, do not fail the whole discovery
         for entry in entries:
-            if len(files) >= MAX_FILES:
+            if len(files) > MAX_FILES:
                 return
             if entry.is_symlink():
                 continue
@@ -68,7 +66,8 @@ def discover_files(root: str) -> dict:
             files.append(rel_path)
 
     walk(root_path, "")
-    files = list(dict.fromkeys(files))
+    files_truncated = len(files) > MAX_FILES
+    files = files[:MAX_FILES]
     is_js_test = lambda file: bool(TEST_SUFFIX.search(file))  # noqa: E731
     is_py_test = lambda file: bool(PY_TEST_NAME.search(file))  # noqa: E731
     test_files = list(dict.fromkeys(file for file in files if is_js_test(file) or is_py_test(file)))
@@ -81,7 +80,7 @@ def discover_files(root: str) -> dict:
         "files": files,
         "testFiles": test_files[:MAX_TEST_FILES],
         "sourceFiles": source_files,
-        "truncated": len(files) >= MAX_FILES or len(test_files) > MAX_TEST_FILES,
+        "truncated": files_truncated or len(test_files) > MAX_TEST_FILES,
     }
 
 
