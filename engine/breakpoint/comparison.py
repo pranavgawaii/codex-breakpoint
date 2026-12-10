@@ -138,6 +138,19 @@ def compare_run_matrix(runs: list[dict], evidence: list[dict]) -> list[dict]:
             "certainty": "unknown",
         })
 
+    for run in runs:
+        status = run["status"]
+        if status not in ("timeout", "infrastructure_error"):
+            continue
+        reason = {"timeout": "timed out", "infrastructure_error": "encountered an infrastructure error"}[status]
+        evidence_id = evidence_id_for(run["id"])
+        findings.append({
+            "category": "error",
+            "statement": f"Run {run['id']} ({run['label']}) {reason}; the probe did not complete.",
+            "evidenceIds": [evidence_id] if evidence_id else [],
+            "certainty": "unknown",
+        })
+
     # Honest unknown: application heap state was never captured for these runs.
     findings.append({
         "category": "state",
