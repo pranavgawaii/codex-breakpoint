@@ -59,8 +59,8 @@ def parse_tap(output: str) -> list[dict]:
         tap_match = re.match(r"^(not ok|ok)\s+\d+\s*(?:-\s*)?(.*)$", line)
         if tap_match:
             tail = tap_match.group(2)
-            is_skipped = bool(re.search(r"#\s*(SKIP|TODO)", tail))
-            name = _sanitized_name(re.sub(r"#\s*(SKIP|TODO).*$", "", tail).strip())
+            directive = re.search(r"(?:^|\s)#\s*(?:SKIP|TODO)(?=\s|$)", tail, re.IGNORECASE)
+            name = _sanitized_name(tail[:directive.start()] if directive else tail)
             if name:
                 diagnostics = []
                 for following in lines[index + 1:index + 26]:
@@ -72,7 +72,7 @@ def parse_tap(output: str) -> list[dict]:
                 error = re.search(r"^\s+error:\s*['\"]?([^\n'\"]+)", context, re.MULTILINE)
                 results.append({
                     "name": name,
-                    "status": "skipped" if is_skipped else ("passed" if tap_match.group(1) == "ok" else "failed"),
+                    "status": "skipped" if directive else ("passed" if tap_match.group(1) == "ok" else "failed"),
                     "durationMs": _parse_tap_duration(duration.group(1)) if duration else None,
                     "error": error.group(1).strip() if error else None,
                 })

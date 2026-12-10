@@ -65,6 +65,13 @@ def test_parse_tap_keeps_results_with_invalid_durations():
     assert (second["status"], second["durationMs"]) == ("failed", None)
 
 
+def test_parse_tap_recognizes_only_complete_directives():
+    output = "not ok 1 - pending # skip reason\nok 2 - runs # SKIPPED marker\n"
+    pending, runs = parse_tap(output)
+    assert (pending["name"], pending["status"]) == ("pending", "skipped")
+    assert (runs["name"], runs["status"]) == ("runs # SKIPPED marker", "passed")
+
+
 def test_parse_junitxml():
     tests = parse_junitxml(JUNIT_OUTPUT)
     assert tests[0]["name"] == "test_charge_is_recorded"
