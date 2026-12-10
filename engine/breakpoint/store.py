@@ -164,7 +164,10 @@ def read_store() -> dict:
             return empty_store()
         if len(raw_bytes) > MAX_STORE_BYTES:
             raise RuntimeError("The local investigation store is unexpectedly large. Reset the store before continuing.")
-        raw_text = raw_bytes.decode("utf-8")
+        try:
+            raw_text = raw_bytes.decode("utf-8")
+        except UnicodeDecodeError as error:
+            raise RuntimeError("The local investigation store is not valid UTF-8.") from error
         try:
             parsed = json.loads(raw_text)
         except json.JSONDecodeError as error:

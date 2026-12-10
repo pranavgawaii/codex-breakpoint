@@ -64,6 +64,13 @@ def test_read_store_enforces_byte_limit(tmp_path, monkeypatch):
         read_store()
 
 
+def test_read_store_reports_invalid_utf8(isolated_store):
+    data_file_path().write_bytes(b"\xff")
+
+    with pytest.raises(RuntimeError, match="investigation store is not valid UTF-8"):
+        read_store()
+
+
 def test_write_store_rejects_oversized_update_without_replacing_file(tmp_path, monkeypatch):
     from breakpoint import store as store_module
 
