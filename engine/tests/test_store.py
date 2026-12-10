@@ -94,6 +94,12 @@ def test_detect_framework_vitest_config(tmp_path):
     assert fw == "vitest"
 
 
+def test_detect_framework_prefers_explicit_config_to_metadata(tmp_path):
+    (tmp_path / "jest.config.js").touch()
+    pkg = {"scripts": {"bench": "vitest bench"}}
+    assert detect_framework(str(tmp_path), pkg) == "jest"
+
+
 def test_detect_framework_ignores_malformed_dependency_field(tmp_path):
     pkg = {"dependencies": ["vitest"], "devDependencies": {"jest": "^29"}}
     assert detect_framework(str(tmp_path), pkg) == "jest"

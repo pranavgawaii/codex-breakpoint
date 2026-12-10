@@ -160,9 +160,14 @@ def detect_framework(root: str, pkg: dict) -> RunningFramework:
         or re.match(r"^vitest\.workspace\.", name)
         or re.match(r"^vite\.config\.", name)
     ]
-    if any(name.startswith("vitest") for name in configs) or re.search(r"(vitest|@vitest)", f"{dependency_text} {script_text}"):
+    if any(name.startswith("vitest") for name in configs):
         return "vitest"
-    if any(name.startswith("jest") for name in configs) or re.search(r"(jest|@types/jest)", f"{dependency_text} {script_text}"):
+    if any(name.startswith("jest") for name in configs):
+        return "jest"
+    metadata = f"{dependency_text} {script_text}"
+    if re.search(r"(vitest|@vitest)", metadata):
+        return "vitest"
+    if re.search(r"(jest|@types/jest)", metadata):
         return "jest"
     return "node"
 
