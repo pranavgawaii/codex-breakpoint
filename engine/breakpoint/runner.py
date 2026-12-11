@@ -32,7 +32,7 @@ def _parse_tap_duration(value: str) -> float | None:
         duration = float(value)
     except ValueError:
         return None
-    return duration if math.isfinite(duration) else None
+    return duration if math.isfinite(duration) and duration >= 0 else None
 
 
 def parse_tap(output: str) -> list[dict]:
@@ -68,7 +68,7 @@ def parse_tap(output: str) -> list[dict]:
                         break
                     diagnostics.append(following)
                 context = "\n".join(diagnostics)
-                duration = re.search(r"^\s+duration_ms:\s*([\d.]+)", context, re.MULTILINE)
+                duration = re.search(r"^[ \t]+duration_ms:[ \t]*(\S+)", context, re.MULTILINE)
                 error = re.search(r"^\s+error:\s*['\"]?([^\n'\"]+)", context, re.MULTILINE)
                 results.append({
                     "name": name,

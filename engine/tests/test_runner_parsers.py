@@ -72,6 +72,13 @@ def test_parse_tap_recognizes_only_complete_directives():
     assert (runs["name"], runs["status"]) == ("runs # SKIPPED marker", "passed")
 
 
+def test_parse_tap_reads_complete_duration_values():
+    output = "ok 1 - fast\n  duration_ms: 1.2e-3\nok 2 - invalid\n  duration_ms: 12ms\n"
+    fast, invalid = parse_tap(output)
+    assert fast["durationMs"] == 0.0012
+    assert invalid["durationMs"] is None
+
+
 def test_reporters_preserve_unicode_test_names():
     assert [test["name"] for test in parse_tap("ok 1 - café\nok 2 - 日本語\n")] == ["café", "日本語"]
     assert parse_jest_style("✓ café\x07")[0]["name"] == "café"
