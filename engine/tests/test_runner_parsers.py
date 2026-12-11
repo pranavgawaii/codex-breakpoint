@@ -72,6 +72,12 @@ def test_parse_tap_recognizes_only_complete_directives():
     assert (runs["name"], runs["status"]) == ("runs # SKIPPED marker", "passed")
 
 
+def test_reporters_preserve_unicode_test_names():
+    assert [test["name"] for test in parse_tap("ok 1 - café\nok 2 - 日本語\n")] == ["café", "日本語"]
+    assert parse_jest_style("✓ café\x07")[0]["name"] == "café"
+    assert parse_junitxml('<testcase name="日本語"/>')[0]["name"] == "日本語"
+
+
 def test_parse_junitxml():
     tests = parse_junitxml(JUNIT_OUTPUT)
     assert tests[0]["name"] == "test_charge_is_recorded"

@@ -22,8 +22,8 @@ def _new_id(prefix: str) -> str:
 
 
 def _sanitized_name(value: str) -> str:
-    """Strips control characters so names cannot be spoofed into JSON."""
-    cleaned = re.sub(r"[^\x20-\x7e]", "", value)
+    """Keeps printable Unicode while stripping control characters."""
+    cleaned = "".join(character for character in value if character.isprintable())
     return cleaned[:200].strip()
 
 
