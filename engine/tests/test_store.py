@@ -100,6 +100,14 @@ def test_detect_framework_prefers_explicit_config_to_metadata(tmp_path):
     assert detect_framework(str(tmp_path), pkg) == "jest"
 
 
+def test_detect_framework_handles_toml_dates(tmp_path):
+    (tmp_path / "pyproject.toml").write_text(
+        "[tool.example]\nrelease-date = 2026-12-11\n[tool.pytest.ini_options]\n",
+        encoding="utf-8",
+    )
+    assert detect_framework(str(tmp_path), {}) == "pytest"
+
+
 def test_detect_framework_ignores_malformed_dependency_field(tmp_path):
     pkg = {"dependencies": ["vitest"], "devDependencies": {"jest": "^29"}}
     assert detect_framework(str(tmp_path), pkg) == "jest"

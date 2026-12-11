@@ -128,11 +128,10 @@ def detect_framework(root: str, pkg: dict) -> RunningFramework:
             dependencies.update(entries)
     dependency_text = json.dumps(dependencies)
     script_text = json.dumps(pkg.get("scripts") or {})
-    python_dependency_text = " ".join([
-        json.dumps(pyproject.get("project", {})),
-        json.dumps(pyproject.get("tool", {})),
-        json.dumps(pyproject.get("dependency-groups", {})),
-    ])
+    python_dependency_text = json.dumps(
+        {key: pyproject.get(key, {}) for key in ("project", "tool", "dependency-groups")},
+        default=str,  # TOML dates and times are native Python objects.
+    )
     requirements_text = read_requirements(root)
 
     pytest_markers = (
@@ -140,7 +139,6 @@ def detect_framework(root: str, pkg: dict) -> RunningFramework:
         or (Path(root) / "conftest.py").exists()
         or "pytest" in python_dependency_text
         or "pytest" in requirements_text
-        or "pytest" in json.dumps(pyproject.get("tool", {}))
         or (
             (Path(root) / "tox.ini").is_file()
             and (lambda p: ("pytest" in p.read_text(encoding="utf-8", errors="ignore")) if p.exists() else False)(Path(root) / "tox.ini")
