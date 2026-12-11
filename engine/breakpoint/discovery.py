@@ -127,7 +127,8 @@ def detect_framework(root: str, pkg: dict) -> RunningFramework:
         if isinstance(entries, dict):
             dependencies.update(entries)
     dependency_text = json.dumps(dependencies)
-    script_text = json.dumps(pkg.get("scripts") or {})
+    scripts = pkg.get("scripts")
+    script_text = json.dumps(scripts) if isinstance(scripts, dict) else ""
     python_dependency_text = json.dumps(
         {key: pyproject.get(key, {}) for key in ("project", "tool", "dependency-groups")},
         default=str,  # TOML dates and times are native Python objects.

@@ -108,6 +108,11 @@ def test_detect_framework_handles_toml_dates(tmp_path):
     assert detect_framework(str(tmp_path), {}) == "pytest"
 
 
+def test_detect_framework_ignores_malformed_scripts_field(tmp_path):
+    pkg = {"scripts": ["vitest"], "devDependencies": {"jest": "^29"}}
+    assert detect_framework(str(tmp_path), pkg) == "jest"
+
+
 def test_detect_framework_ignores_malformed_dependency_field(tmp_path):
     pkg = {"dependencies": ["vitest"], "devDependencies": {"jest": "^29"}}
     assert detect_framework(str(tmp_path), pkg) == "jest"
